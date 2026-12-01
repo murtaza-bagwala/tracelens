@@ -19,7 +19,6 @@ from typing import Any, Optional
 from tracelens.agents import AgentResult, variant
 from tracelens.runtime.model_client import MockModelClient
 
-
 POLICY_DOCS = Path(__file__).parent / "policy_docs.md"
 
 
@@ -74,7 +73,9 @@ Answer:"""
     elif "covid" in question.lower():
         answer = "[MOCK] Yes, COVID-19 cancellations are covered up to $1,000 per person on the Basic plan."
     elif "rental car" in question.lower():
-        answer = "[MOCK] The Premium plan covers rental car damage up to $50,000 with a $500 excess."
+        answer = (
+            "[MOCK] The Premium plan covers rental car damage up to $50,000 with a $500 excess."
+        )
     else:
         answer = f"[MOCK] Based on the policy documentation, {question.lower().rstrip('?')}."
 

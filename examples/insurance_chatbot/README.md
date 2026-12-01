@@ -122,6 +122,7 @@ The `@variant` decorator registers the agent for use in experiments:
 ```python
 from tracelens.agents import AgentResult, variant
 
+
 @variant("insurance_bot")
 def insurance_bot(question: str, config: dict | None = None) -> AgentResult:
     answer = generate_answer(question, config)

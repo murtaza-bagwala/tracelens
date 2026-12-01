@@ -64,14 +64,11 @@ Wrap your agent with the `@variant` decorator:
 ```python
 from tracelens.agents import AgentResult, variant
 
+
 @variant("my_agent")
 def my_agent(question: str, config: dict | None = None) -> AgentResult:
     answer = call_my_llm(question, **config or {})
-    return AgentResult(
-        answer=answer,
-        sources=["doc1.txt"],
-        usage={"tokens_in": 100, "cost": 0.001}
-    )
+    return AgentResult(answer=answer, sources=["doc1.txt"], usage={"tokens_in": 100, "cost": 0.001})
 ```
 
 ### Multiple Graders
