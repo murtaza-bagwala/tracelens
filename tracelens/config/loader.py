@@ -13,6 +13,7 @@ from typing import Any, Optional, Union
 # Try to import YAML, fall back to JSON-only
 try:
     import yaml
+
     HAS_YAML = True
 except ImportError:
     HAS_YAML = False
@@ -50,8 +51,11 @@ class GraderConfig:
             pass_threshold=data.get("pass_threshold", 0.6),
             criteria=data.get("criteria", []),
             custom_instructions=data.get("custom_instructions", ""),
-            extra={k: v for k, v in data.items()
-                   if k not in ("type", "pass_threshold", "criteria", "custom_instructions")},
+            extra={
+                k: v
+                for k, v in data.items()
+                if k not in ("type", "pass_threshold", "criteria", "custom_instructions")
+            },
         )
 
 
@@ -102,11 +106,21 @@ class ExperimentConfig:
         ]
 
         output_data = data.get("output", {})
-        output = OutputConfig.from_dict(output_data) if isinstance(output_data, dict) else OutputConfig()
+        output = (
+            OutputConfig.from_dict(output_data) if isinstance(output_data, dict) else OutputConfig()
+        )
 
         known_keys = {
-            "name", "description", "dataset", "agent", "variants",
-            "graders", "repeats", "output", "baseline_path", "fail_on_drop"
+            "name",
+            "description",
+            "dataset",
+            "agent",
+            "variants",
+            "graders",
+            "repeats",
+            "output",
+            "baseline_path",
+            "fail_on_drop",
         }
         extra = {k: v for k, v in data.items() if k not in known_keys}
 

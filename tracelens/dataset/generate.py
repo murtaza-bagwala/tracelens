@@ -62,30 +62,32 @@ def _parse_generation_response(response: str, source: str) -> list[GoldenItem]:
     items = []
 
     # Pattern to match Q/A/TAGS triplets
-    pattern = r'Q(\d+):\s*(.+?)\nA\1:\s*(.+?)\nTAGS\1:\s*(.+?)(?=\n\nQ|\n*$)'
+    pattern = r"Q(\d+):\s*(.+?)\nA\1:\s*(.+?)\nTAGS\1:\s*(.+?)(?=\n\nQ|\n*$)"
     matches = re.findall(pattern, response, re.DOTALL | re.IGNORECASE)
 
     for match in matches:
         num, question, answer, tags_str = match
         question = question.strip()
         answer = answer.strip()
-        tags = [t.strip().lower() for t in tags_str.split(',') if t.strip()]
+        tags = [t.strip().lower() for t in tags_str.split(",") if t.strip()]
 
         # Detect refusal scenarios
-        refusal_keywords = ['cannot', 'decline', 'escalate', 'human', 'review', 'unable']
+        refusal_keywords = ["cannot", "decline", "escalate", "human", "review", "unable"]
         if any(kw in answer.lower() for kw in refusal_keywords):
-            if 'HANDOFF' not in [t.upper() for t in tags]:
-                tags.append('HANDOFF')
+            if "HANDOFF" not in [t.upper() for t in tags]:
+                tags.append("HANDOFF")
 
-        items.append(GoldenItem(
-            id=f"gen_{uuid.uuid4().hex[:8]}",
-            question=question,
-            expected=answer,
-            tags=tags,
-            status="draft",
-            sources=[source],
-            metadata={"generated": True},
-        ))
+        items.append(
+            GoldenItem(
+                id=f"gen_{uuid.uuid4().hex[:8]}",
+                question=question,
+                expected=answer,
+                tags=tags,
+                status="draft",
+                sources=[source],
+                metadata={"generated": True},
+            )
+        )
 
     return items
 
@@ -95,8 +97,10 @@ def _generate_mock_items(document: str, config: GenerationConfig, source: str) -
     items = []
 
     # Extract some content from the document for mock generation
-    lines = [line.strip() for line in document.split('\n') if line.strip() and not line.startswith('#')]
-    content_snippets = lines[:min(len(lines), config.num_questions)]
+    lines = [
+        line.strip() for line in document.split("\n") if line.strip() and not line.startswith("#")
+    ]
+    content_snippets = lines[: min(len(lines), config.num_questions)]
 
     for i, snippet in enumerate(content_snippets):
         # Create a mock question based on the snippet
@@ -106,41 +110,47 @@ def _generate_mock_items(document: str, config: GenerationConfig, source: str) -
 
         tags = config.tags[:2] if config.tags else ["mock", "generated"]
 
-        items.append(GoldenItem(
-            id=f"mock_{uuid.uuid4().hex[:8]}",
-            question=question,
-            expected=answer,
-            tags=tags,
-            status="draft",
-            sources=[source],
-            metadata={"generated": True, "is_mock": True},
-        ))
+        items.append(
+            GoldenItem(
+                id=f"mock_{uuid.uuid4().hex[:8]}",
+                question=question,
+                expected=answer,
+                tags=tags,
+                status="draft",
+                sources=[source],
+                metadata={"generated": True, "is_mock": True},
+            )
+        )
 
     # Add edge case if requested
     if config.include_edge_cases and len(items) < config.num_questions:
-        items.append(GoldenItem(
-            id=f"mock_{uuid.uuid4().hex[:8]}",
-            question="[MOCK] What happens in an unusual edge case?",
-            expected="[MOCK] Edge cases should be handled carefully with appropriate validation.",
-            tags=["edge_case", "mock"],
-            status="draft",
-            sources=[source],
-            metadata={"generated": True, "is_mock": True},
-        ))
+        items.append(
+            GoldenItem(
+                id=f"mock_{uuid.uuid4().hex[:8]}",
+                question="[MOCK] What happens in an unusual edge case?",
+                expected="[MOCK] Edge cases should be handled carefully with appropriate validation.",
+                tags=["edge_case", "mock"],
+                status="draft",
+                sources=[source],
+                metadata={"generated": True, "is_mock": True},
+            )
+        )
 
     # Add refusal scenario if requested
     if config.include_refusals and len(items) < config.num_questions:
-        items.append(GoldenItem(
-            id=f"mock_{uuid.uuid4().hex[:8]}",
-            question="[MOCK] Can you provide specific legal/medical advice?",
-            expected="[MOCK] I cannot provide specific legal or medical advice. Please consult a professional.",
-            tags=["HANDOFF", "refusal", "mock"],
-            status="draft",
-            sources=[source],
-            metadata={"generated": True, "is_mock": True},
-        ))
+        items.append(
+            GoldenItem(
+                id=f"mock_{uuid.uuid4().hex[:8]}",
+                question="[MOCK] Can you provide specific legal/medical advice?",
+                expected="[MOCK] I cannot provide specific legal or medical advice. Please consult a professional.",
+                tags=["HANDOFF", "refusal", "mock"],
+                status="draft",
+                sources=[source],
+                metadata={"generated": True, "is_mock": True},
+            )
+        )
 
-    return items[:config.num_questions]
+    return items[: config.num_questions]
 
 
 def generate_from_document(
@@ -170,7 +180,7 @@ def generate_from_document(
         return _generate_mock_items(document, config, source_name)
 
     # Build prompt
-    tags_str = ', '.join(config.tags) if config.tags else 'general, specific, edge_case, HANDOFF'
+    tags_str = ", ".join(config.tags) if config.tags else "general, specific, edge_case, HANDOFF"
     prompt = GENERATION_PROMPT.format(
         num_questions=config.num_questions,
         tags=tags_str,
@@ -206,17 +216,18 @@ def generate_from_file(
     """
     path = Path(path)
 
-    if path.suffix.lower() == '.pdf':
+    if path.suffix.lower() == ".pdf":
         try:
             from pypdf import PdfReader
+
             reader = PdfReader(path)
-            document = '\n'.join(page.extract_text() or '' for page in reader.pages)
+            document = "\n".join(page.extract_text() or "" for page in reader.pages)
         except ImportError:
             raise ImportError(
                 "PDF support requires pypdf. Install with: pip install 'tracelens[pdf]'"
             )
     else:
-        document = path.read_text(encoding='utf-8')
+        document = path.read_text(encoding="utf-8")
 
     return generate_from_document(document, path.name, client, config)
 
@@ -225,7 +236,7 @@ def generate_from_directory(
     directory: Path | str,
     client: ModelClient | None = None,
     config: GenerationConfig | None = None,
-    extensions: tuple[str, ...] = ('.txt', '.md'),
+    extensions: tuple[str, ...] = (".txt", ".md"),
 ) -> list[GoldenItem]:
     """Generate draft Q&A pairs from all documents in a directory.
 
@@ -242,7 +253,7 @@ def generate_from_directory(
     all_items = []
 
     for ext in extensions:
-        for file_path in directory.glob(f'*{ext}'):
+        for file_path in directory.glob(f"*{ext}"):
             items = generate_from_file(file_path, client, config)
             all_items.extend(items)
 

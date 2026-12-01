@@ -147,9 +147,7 @@ def test_analyze_empty_directory_returns_error(capsys, tmp_path):
     assert "Error" in captured.err
 
 
-def test_compare_with_directory(
-    capsys, tmp_path, sample_trace_dict, sample_trace_reflective_dict
-):
+def test_compare_with_directory(capsys, tmp_path, sample_trace_dict, sample_trace_reflective_dict):
     traces_dir = tmp_path / "traces"
     traces_dir.mkdir()
     (traces_dir / "a_baseline.json").write_text(json.dumps(sample_trace_dict))
@@ -183,9 +181,7 @@ def test_compare_with_directory_and_extra_file(
     assert [entry["label"] for entry in parsed["entries"]] == ["baseline", "extra"]
 
 
-def test_compare_directory_with_too_few_traces_returns_error(
-    capsys, tmp_path, sample_trace_dict
-):
+def test_compare_directory_with_too_few_traces_returns_error(capsys, tmp_path, sample_trace_dict):
     traces_dir = tmp_path / "traces"
     traces_dir.mkdir()
     (traces_dir / "only.json").write_text(json.dumps(sample_trace_dict))
@@ -227,9 +223,7 @@ def test_analyze_custom_thresholds(capsys, tmp_path):
         )
     )
 
-    exit_code = main(
-        ["analyze", str(trace_path), "--format", "json", "--min-documents", "5"]
-    )
+    exit_code = main(["analyze", str(trace_path), "--format", "json", "--min-documents", "5"])
     captured = capsys.readouterr()
     assert exit_code == 0
     parsed = json.loads(captured.out)

@@ -18,7 +18,10 @@ class LoopConfig:
     planner: dict = field(default_factory=lambda: {"type": "none"})
     executor: dict = field(default_factory=lambda: {"type": "single_call"})
     evaluator: dict = field(
-        default_factory=lambda: {"type": "keyword_overlap", "pass_threshold": DEFAULT_PASS_THRESHOLD}
+        default_factory=lambda: {
+            "type": "keyword_overlap",
+            "pass_threshold": DEFAULT_PASS_THRESHOLD,
+        }
     )
     reflection: dict = field(default_factory=lambda: {"enabled": False})
     retries: int = 0

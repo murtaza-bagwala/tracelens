@@ -44,18 +44,25 @@ def test_dataset_generate_creates_drafts(sample_docs, tmp_path):
     """dataset generate should create draft items from documents."""
     output = tmp_path / "output.jsonl"
 
-    exit_code = main([
-        "dataset", "generate",
-        "--docs", str(sample_docs),
-        "--output", str(output),
-        "--num-questions", "3",
-    ])
+    exit_code = main(
+        [
+            "dataset",
+            "generate",
+            "--docs",
+            str(sample_docs),
+            "--output",
+            str(output),
+            "--num-questions",
+            "3",
+        ]
+    )
 
     assert exit_code == 0
     assert output.exists()
 
     # Load and verify
     from tracelens.dataset.golden import load_dataset
+
     dataset = load_dataset(output)
     assert len(dataset.items) > 0
     assert all(item.status == "draft" for item in dataset.items)
@@ -65,16 +72,23 @@ def test_dataset_generate_with_tags(sample_docs, tmp_path):
     """dataset generate should apply specified tags."""
     output = tmp_path / "output.jsonl"
 
-    exit_code = main([
-        "dataset", "generate",
-        "--docs", str(sample_docs),
-        "--output", str(output),
-        "--tags", "insurance,policy",
-    ])
+    exit_code = main(
+        [
+            "dataset",
+            "generate",
+            "--docs",
+            str(sample_docs),
+            "--output",
+            str(output),
+            "--tags",
+            "insurance,policy",
+        ]
+    )
 
     assert exit_code == 0
 
     from tracelens.dataset.golden import load_dataset
+
     dataset = load_dataset(output)
     # At least some items should have the tags
     assert any(item.tags for item in dataset.items)
@@ -84,17 +98,22 @@ def test_dataset_review_accept_all(sample_dataset, tmp_path):
     """dataset review --accept-all should promote all drafts."""
     output = tmp_path / "reviewed.jsonl"
 
-    exit_code = main([
-        "dataset", "review",
-        str(sample_dataset),
-        "--output", str(output),
-        "--accept-all",
-    ])
+    exit_code = main(
+        [
+            "dataset",
+            "review",
+            str(sample_dataset),
+            "--output",
+            str(output),
+            "--accept-all",
+        ]
+    )
 
     assert exit_code == 0
     assert output.exists()
 
     from tracelens.dataset.golden import load_dataset
+
     dataset = load_dataset(output)
     # All items should now be golden (originally 2 drafts + 1 golden)
     golden_count = sum(1 for i in dataset.items if i.status == "golden")

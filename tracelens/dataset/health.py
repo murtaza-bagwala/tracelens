@@ -276,7 +276,7 @@ def _find_duplicates(
     for i, item1 in enumerate(unique_items):
         norm1 = _normalize_text(item1.question)
 
-        for item2 in unique_items[i + 1:]:
+        for item2 in unique_items[i + 1 :]:
             norm2 = _normalize_text(item2.question)
 
             # Skip if already checked
@@ -300,11 +300,13 @@ def _find_duplicates(
                         break
 
                 if not found_group:
-                    near_groups.append(DuplicateGroup(
-                        items=[item1, item2],
-                        similarity=sim,
-                        is_exact=False,
-                    ))
+                    near_groups.append(
+                        DuplicateGroup(
+                            items=[item1, item2],
+                            similarity=sim,
+                            is_exact=False,
+                        )
+                    )
 
     return exact_duplicates, near_groups
 

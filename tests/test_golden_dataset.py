@@ -166,8 +166,12 @@ def test_dataset_health_exact_duplicates():
 
 def test_dataset_health_near_duplicates():
     dataset = GoldenDataset(name="near_dupe_test")
-    dataset.add_item(GoldenItem(id="1", question="What is the policy deductible amount?", expected="A1"))
-    dataset.add_item(GoldenItem(id="2", question="What is the policy deductible amount please?", expected="A2"))
+    dataset.add_item(
+        GoldenItem(id="1", question="What is the policy deductible amount?", expected="A1")
+    )
+    dataset.add_item(
+        GoldenItem(id="2", question="What is the policy deductible amount please?", expected="A2")
+    )
 
     report = check_dataset_health(dataset, similarity_threshold=0.80)
 

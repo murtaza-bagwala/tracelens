@@ -33,7 +33,9 @@ class MockReflection:
 
     def run(self, ctx: LoopContext) -> NodeResult:
         score = ctx.eval_score if hasattr(ctx, "eval_score") else None
-        answer_preview = (ctx.draft_answer[:100] + "...") if len(ctx.draft_answer) > 100 else ctx.draft_answer
+        answer_preview = (
+            (ctx.draft_answer[:100] + "...") if len(ctx.draft_answer) > 100 else ctx.draft_answer
+        )
 
         if score is not None and score < 0.3:
             critique = (

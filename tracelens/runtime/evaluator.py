@@ -64,8 +64,7 @@ class KeywordOverlapEvaluator:
             reason = None
         else:
             reason = (
-                f"answer covered {score:.0%} of expected terms "
-                f"({len(missing)} key term(s) missing)"
+                f"answer covered {score:.0%} of expected terms ({len(missing)} key term(s) missing)"
             )
 
         return NodeResult(

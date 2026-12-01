@@ -22,9 +22,7 @@ def detect_latency_bottlenecks(
         return []
 
     candidates = [
-        step
-        for step in trace.steps
-        if step.type in _BOTTLENECK_TYPES and step.duration_ms > 0
+        step for step in trace.steps if step.type in _BOTTLENECK_TYPES and step.duration_ms > 0
     ]
     if not candidates:
         return []

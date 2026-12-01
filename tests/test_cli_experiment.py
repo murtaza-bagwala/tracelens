@@ -17,7 +17,14 @@ def test_experiment_text_output(
     reflective_path = _write(tmp_path, "reflective.json", reflective_config_dict)
 
     exit_code = main(
-        ["experiment", str(dataset_path), "--config", str(baseline_path), "--config", str(reflective_path)]
+        [
+            "experiment",
+            str(dataset_path),
+            "--config",
+            str(baseline_path),
+            "--config",
+            str(reflective_path),
+        ]
     )
 
     captured = capsys.readouterr()
@@ -81,7 +88,9 @@ def test_experiment_custom_labels(
     assert [entry["label"] for entry in parsed["entries"]] == ["run1", "run2"]
 
 
-def test_experiment_requires_two_configs(capsys, tmp_path, insurance_faq_dataset_dict, baseline_config_dict):
+def test_experiment_requires_two_configs(
+    capsys, tmp_path, insurance_faq_dataset_dict, baseline_config_dict
+):
     dataset_path = _write(tmp_path, "dataset.json", insurance_faq_dataset_dict)
     baseline_path = _write(tmp_path, "baseline.json", baseline_config_dict)
 
@@ -139,7 +148,9 @@ def test_experiment_missing_dataset_returns_error(
     assert "Error" in captured.err
 
 
-def test_experiment_missing_config_returns_error(capsys, tmp_path, insurance_faq_dataset_dict, baseline_config_dict):
+def test_experiment_missing_config_returns_error(
+    capsys, tmp_path, insurance_faq_dataset_dict, baseline_config_dict
+):
     dataset_path = _write(tmp_path, "dataset.json", insurance_faq_dataset_dict)
     baseline_path = _write(tmp_path, "baseline.json", baseline_config_dict)
 

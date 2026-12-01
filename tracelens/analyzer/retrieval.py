@@ -21,8 +21,7 @@ def detect_retrieval_issues(
                 Issue(
                     category="low_retrieval_documents",
                     message=(
-                        f"'{step.name}' step returned only "
-                        f"{step.documents_found} document(s)."
+                        f"'{step.name}' step returned only {step.documents_found} document(s)."
                     ),
                     step_name=step.name,
                     severity="warning",

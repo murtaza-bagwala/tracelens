@@ -240,13 +240,15 @@ def compute_pareto_frontier(
                 if other_sr > sr or other_cps < cps:  # Strictly better in at least one
                     dominated_by.append(other_name)
 
-        results.append(ParetoPoint(
-            name=name,
-            success_rate=sr,
-            cost_per_success=cps,
-            is_pareto_optimal=len(dominated_by) == 0,
-            dominated_by=dominated_by,
-        ))
+        results.append(
+            ParetoPoint(
+                name=name,
+                success_rate=sr,
+                cost_per_success=cps,
+                is_pareto_optimal=len(dominated_by) == 0,
+                dominated_by=dominated_by,
+            )
+        )
 
     return results
 
@@ -300,7 +302,9 @@ def generate_recommendation(
         )
 
     # Cost analysis
-    cheapest = min(variants, key=lambda v: v.cost_per_success if v.cost_per_success > 0 else float("inf"))
+    cheapest = min(
+        variants, key=lambda v: v.cost_per_success if v.cost_per_success > 0 else float("inf")
+    )
     if cheapest.name != best.name:
         lines.append(
             f"However, '{cheapest.name}' has the lowest cost per success "
@@ -308,21 +312,20 @@ def generate_recommendation(
         )
 
     # Pareto analysis
-    pareto_points = compute_pareto_frontier([
-        (v.name, v.success_rate, v.cost_per_success)
-        for v in variants if v.cost_per_success > 0
-    ])
+    pareto_points = compute_pareto_frontier(
+        [(v.name, v.success_rate, v.cost_per_success) for v in variants if v.cost_per_success > 0]
+    )
     pareto_optimal = [p.name for p in pareto_points if p.is_pareto_optimal]
 
     if len(pareto_optimal) > 1:
-        lines.append(
-            f"Pareto-optimal variants (best tradeoff): {', '.join(pareto_optimal)}."
-        )
+        lines.append(f"Pareto-optimal variants (best tradeoff): {', '.join(pareto_optimal)}.")
     elif pareto_optimal:
         lines.append(f"'{pareto_optimal[0]}' is Pareto-optimal (best accuracy/cost tradeoff).")
 
     # Mock data warning
     if any(v.is_mock for v in variants):
-        lines.append("Note: Results include mock data. Run with real models for production decisions.")
+        lines.append(
+            "Note: Results include mock data. Run with real models for production decisions."
+        )
 
     return " ".join(lines)

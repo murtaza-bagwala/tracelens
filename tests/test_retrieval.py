@@ -16,9 +16,7 @@ def test_sufficient_documents_no_issue():
     trace = ExecutionTrace.from_dict(
         {
             "task": "t",
-            "steps": [
-                {"name": "r", "type": "retrieval", "documents_found": 5, "duration_ms": 10}
-            ],
+            "steps": [{"name": "r", "type": "retrieval", "documents_found": 5, "duration_ms": 10}],
         }
     )
     assert detect_retrieval_issues(trace) == []
@@ -35,9 +33,7 @@ def test_custom_min_documents():
     trace = ExecutionTrace.from_dict(
         {
             "task": "t",
-            "steps": [
-                {"name": "r", "type": "retrieval", "documents_found": 4, "duration_ms": 10}
-            ],
+            "steps": [{"name": "r", "type": "retrieval", "documents_found": 4, "duration_ms": 10}],
         }
     )
     assert detect_retrieval_issues(trace, min_documents=3) == []

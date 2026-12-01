@@ -61,11 +61,13 @@ def test_config_from_json():
 
 
 def test_config_to_dict_roundtrip():
-    original = ExperimentConfig.from_dict({
-        "name": "roundtrip",
-        "variants": [{"name": "v1", "config": {"key": "value"}}],
-        "graders": [{"type": "exact_match"}],
-    })
+    original = ExperimentConfig.from_dict(
+        {
+            "name": "roundtrip",
+            "variants": [{"name": "v1", "config": {"key": "value"}}],
+            "graders": [{"type": "exact_match"}],
+        }
+    )
 
     as_dict = original.to_dict()
     restored = ExperimentConfig.from_dict(as_dict)
@@ -95,10 +97,12 @@ def test_load_config_json_file():
 
 
 def test_grader_config_defaults():
-    config = ExperimentConfig.from_dict({
-        "name": "grader_test",
-        "graders": [{"type": "keyword"}],
-    })
+    config = ExperimentConfig.from_dict(
+        {
+            "name": "grader_test",
+            "graders": [{"type": "keyword"}],
+        }
+    )
 
     grader = config.graders[0]
     assert grader.type == "keyword"
@@ -108,10 +112,12 @@ def test_grader_config_defaults():
 
 def test_variant_config_simple_string():
     """Variants can be simple strings (just names)."""
-    config = ExperimentConfig.from_dict({
-        "name": "simple_variants",
-        "variants": ["v1", "v2", "v3"],
-    })
+    config = ExperimentConfig.from_dict(
+        {
+            "name": "simple_variants",
+            "variants": ["v1", "v2", "v3"],
+        }
+    )
 
     assert len(config.variants) == 3
     assert config.variants[0].name == "v1"

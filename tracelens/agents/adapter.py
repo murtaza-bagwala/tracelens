@@ -53,11 +53,13 @@ def variant(name: str) -> Callable[[F], F]:
     Returns:
         Decorator that registers the function
     """
+
     def decorator(func: F) -> F:
         if name in _AGENT_REGISTRY:
             raise ValueError(f"Agent variant '{name}' is already registered")
         _AGENT_REGISTRY[name] = func
         return func
+
     return decorator
 
 
@@ -74,8 +76,9 @@ def get_agent(name: str) -> Callable:
         KeyError: If no agent is registered with that name
     """
     if name not in _AGENT_REGISTRY:
-        raise KeyError(f"No agent registered with name '{name}'. "
-                       f"Available: {list(_AGENT_REGISTRY.keys())}")
+        raise KeyError(
+            f"No agent registered with name '{name}'. Available: {list(_AGENT_REGISTRY.keys())}"
+        )
     return _AGENT_REGISTRY[name]
 
 

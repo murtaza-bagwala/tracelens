@@ -84,6 +84,7 @@ def test_bootstrap_ci_empty():
 
 def test_bootstrap_ci_custom_statistic():
     """Bootstrap with custom statistic (median)."""
+
     def median(x):
         s = sorted(x)
         n = len(s)

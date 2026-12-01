@@ -145,13 +145,16 @@ class OpenAIClient:
 
     def _cache_key(self, prompt: str) -> str:
         """Generate a unique cache key for the request."""
-        content = json.dumps({
-            "model": self.model,
-            "prompt": prompt,
-            "temperature": self.temperature,
-            "max_tokens": self.max_tokens,
-            "system_prompt": self.system_prompt,
-        }, sort_keys=True)
+        content = json.dumps(
+            {
+                "model": self.model,
+                "prompt": prompt,
+                "temperature": self.temperature,
+                "max_tokens": self.max_tokens,
+                "system_prompt": self.system_prompt,
+            },
+            sort_keys=True,
+        )
         return hashlib.sha256(content.encode()).hexdigest()[:16]
 
     def _cache_path(self, cache_key: str) -> Optional[Path]:
@@ -188,14 +191,18 @@ class OpenAIClient:
             return
         try:
             with open(cache_path, "w", encoding="utf-8") as f:
-                json.dump({
-                    "text": response.text,
-                    "tokens_in": response.tokens_in,
-                    "tokens_out": response.tokens_out,
-                    "cost": response.cost,
-                    "latency_ms": response.latency_ms,
-                    "model": response.model,
-                }, f, indent=2)
+                json.dump(
+                    {
+                        "text": response.text,
+                        "tokens_in": response.tokens_in,
+                        "tokens_out": response.tokens_out,
+                        "cost": response.cost,
+                        "latency_ms": response.latency_ms,
+                        "model": response.model,
+                    },
+                    f,
+                    indent=2,
+                )
         except OSError:
             pass  # Cache write failures are non-fatal
 

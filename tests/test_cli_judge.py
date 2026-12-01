@@ -64,11 +64,7 @@ def test_judge_calibrate_json_output(sample_labels_csv, capsys):
 
 def test_judge_calibrate_perfect_agreement(perfect_agreement_csv, capsys):
     """judge calibrate should report kappa of 1.0 for perfect agreement."""
-    exit_code = main([
-        "judge", "calibrate",
-        str(perfect_agreement_csv),
-        "--format", "json"
-    ])
+    exit_code = main(["judge", "calibrate", str(perfect_agreement_csv), "--format", "json"])
 
     assert exit_code == 0
     captured = capsys.readouterr()

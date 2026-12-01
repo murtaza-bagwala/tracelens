@@ -30,19 +30,23 @@ class Rule:
 def tag_condition(*tags: str) -> Callable[[GradeInput], bool]:
     """Create a condition that matches any of the given tags."""
     tag_set = {t.lower() for t in tags}
+
     def condition(input: GradeInput) -> bool:
         if not input.tags:
             return False
         return bool(tag_set & {t.lower() for t in input.tags})
+
     return condition
 
 
 def pattern_condition(pattern: str, field: str = "expected") -> Callable[[GradeInput], bool]:
     """Create a condition that matches a regex pattern in a field."""
     regex = re.compile(pattern, re.IGNORECASE)
+
     def condition(input: GradeInput) -> bool:
         text = getattr(input, field, "")
         return bool(regex.search(text))
+
     return condition
 
 

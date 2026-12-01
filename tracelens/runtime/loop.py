@@ -66,7 +66,9 @@ def _to_step(node: LoopNode, result: NodeResult, attempt: int) -> Step:
     )
 
 
-def run_loop(row: DatasetRow, config: LoopConfig, client: Optional[ModelClient] = None) -> ExecutionTrace:
+def run_loop(
+    row: DatasetRow, config: LoopConfig, client: Optional[ModelClient] = None
+) -> ExecutionTrace:
     """Run one dataset row through one loop config, retrying (and, if
     enabled, reflecting) until the evaluator passes or the retry budget is
     exhausted. Restarts from the planner each retry, so a critique can

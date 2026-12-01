@@ -54,7 +54,10 @@ def test_evaluator_passes_when_answer_covers_reference():
     evaluator = KeywordOverlapEvaluator(MockModelClient(), pass_threshold=0.6)
 
     result = evaluator.run(
-        _ctx(reference="The plan has a $250 deductible.", draft_answer="Your plan has a 250 deductible.")
+        _ctx(
+            reference="The plan has a $250 deductible.",
+            draft_answer="Your plan has a 250 deductible.",
+        )
     )
 
     assert result.decision == "pass"

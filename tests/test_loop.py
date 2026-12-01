@@ -98,6 +98,7 @@ def test_retries_without_reflection_do_not_help():
 
     # With configured_retries known, the analyzer should NOT flag this as an issue
     from tracelens.analyzer.engine import AnalyzerConfig
+
     review = analyze_trace(trace, AnalyzerConfig(configured_retries=2))
     assert not any(issue.category == "repeated_step" for issue in review.issues)
 

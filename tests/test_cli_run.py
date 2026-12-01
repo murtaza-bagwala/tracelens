@@ -16,7 +16,12 @@ def simple_dataset(tmp_path):
         items=[
             GoldenItem(id="1", question="What is 2+2?", expected="4", tags=["math"]),
             GoldenItem(id="2", question="What color is the sky?", expected="blue", tags=["nature"]),
-            GoldenItem(id="3", question="What is the capital of France?", expected="Paris", tags=["geography"]),
+            GoldenItem(
+                id="3",
+                question="What is the capital of France?",
+                expected="Paris",
+                tags=["geography"],
+            ),
         ],
     )
     path = tmp_path / "dataset.jsonl"
@@ -65,10 +70,14 @@ def baseline_results(tmp_path):
 
 def test_run_basic(simple_dataset, simple_config, capsys):
     """run command should execute without errors."""
-    exit_code = main([
-        "run", str(simple_dataset),
-        "--config", str(simple_config),
-    ])
+    exit_code = main(
+        [
+            "run",
+            str(simple_dataset),
+            "--config",
+            str(simple_config),
+        ]
+    )
 
     # Should succeed even with mock data
     assert exit_code == 0
@@ -78,11 +87,16 @@ def test_run_with_output(simple_dataset, simple_config, tmp_path):
     """run command should save results to output file."""
     output = tmp_path / "results.json"
 
-    exit_code = main([
-        "run", str(simple_dataset),
-        "--config", str(simple_config),
-        "--output", str(output),
-    ])
+    exit_code = main(
+        [
+            "run",
+            str(simple_dataset),
+            "--config",
+            str(simple_config),
+            "--output",
+            str(output),
+        ]
+    )
 
     assert exit_code == 0
     assert output.exists()
@@ -96,11 +110,16 @@ def test_run_with_output(simple_dataset, simple_config, tmp_path):
 
 def test_run_json_format(simple_dataset, simple_config, capsys):
     """run --format json should output JSON."""
-    exit_code = main([
-        "run", str(simple_dataset),
-        "--config", str(simple_config),
-        "--format", "json",
-    ])
+    exit_code = main(
+        [
+            "run",
+            str(simple_dataset),
+            "--config",
+            str(simple_config),
+            "--format",
+            "json",
+        ]
+    )
 
     assert exit_code == 0
     captured = capsys.readouterr()
@@ -114,11 +133,16 @@ def test_run_html_report(simple_dataset, simple_config, tmp_path):
     """run --report should generate HTML report."""
     report = tmp_path / "report.html"
 
-    exit_code = main([
-        "run", str(simple_dataset),
-        "--config", str(simple_config),
-        "--report", str(report),
-    ])
+    exit_code = main(
+        [
+            "run",
+            str(simple_dataset),
+            "--config",
+            str(simple_config),
+            "--report",
+            str(report),
+        ]
+    )
 
     assert exit_code == 0
     assert report.exists()
@@ -152,13 +176,20 @@ def test_run_regression_gate_no_drop(simple_dataset, simple_config, baseline_res
     low_baseline_path = tmp_path / "low_baseline.json"
     low_baseline_path.write_text(json.dumps(low_baseline))
 
-    exit_code = main([
-        "run", str(simple_dataset),
-        "--config", str(simple_config),
-        "--output", str(output),
-        "--baseline", str(low_baseline_path),
-        "--fail-on-drop", "0.05",
-    ])
+    exit_code = main(
+        [
+            "run",
+            str(simple_dataset),
+            "--config",
+            str(simple_config),
+            "--output",
+            str(output),
+            "--baseline",
+            str(low_baseline_path),
+            "--fail-on-drop",
+            "0.05",
+        ]
+    )
 
     # Should succeed - current run should be >= baseline
     assert exit_code == 0
@@ -185,12 +216,18 @@ def test_run_regression_gate_with_drop(simple_dataset, simple_config, tmp_path, 
     high_baseline_path = tmp_path / "high_baseline.json"
     high_baseline_path.write_text(json.dumps(high_baseline))
 
-    exit_code = main([
-        "run", str(simple_dataset),
-        "--config", str(simple_config),
-        "--baseline", str(high_baseline_path),
-        "--fail-on-drop", "0.05",
-    ])
+    exit_code = main(
+        [
+            "run",
+            str(simple_dataset),
+            "--config",
+            str(simple_config),
+            "--baseline",
+            str(high_baseline_path),
+            "--fail-on-drop",
+            "0.05",
+        ]
+    )
 
     # May or may not fail depending on mock results
     # At minimum, the command should run without crashing

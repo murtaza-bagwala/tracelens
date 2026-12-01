@@ -37,6 +37,7 @@ def test_variant_decorator_raises_on_duplicate():
         return AgentResult(answer="1")
 
     with pytest.raises(ValueError, match="already registered"):
+
         @variant("unique_agent")
         def agent2(question, config=None):
             return AgentResult(answer="2")
@@ -141,10 +142,12 @@ def test_agent_adapter_from_config():
     def from_config_agent(question, config=None):
         return AgentResult(answer="From config")
 
-    adapter = AgentAdapter.from_config({
-        "agent": "from_config_agent",
-        "config": {"key": "value"},
-    })
+    adapter = AgentAdapter.from_config(
+        {
+            "agent": "from_config_agent",
+            "config": {"key": "value"},
+        }
+    )
 
     assert adapter.agent_name == "from_config_agent"
     assert adapter.config == {"key": "value"}
@@ -157,6 +160,7 @@ def test_registered_mock_agents():
     # Clear and reload to get fresh mock agents
     clear_registry()
     import tracelens.agents.mock_agent as mock_module
+
     importlib.reload(mock_module)
 
     agents = list_agents()
@@ -170,6 +174,7 @@ def test_mock_agent_via_registry():
 
     clear_registry()
     import tracelens.agents.mock_agent as mock_module
+
     importlib.reload(mock_module)
 
     agent_func = get_agent("mock")

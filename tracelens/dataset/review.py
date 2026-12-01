@@ -71,7 +71,7 @@ def review_item(
     stdout.write("Actions: [a]ccept, [e]dit, [r]eject, [s]kip, [q]uit\n")
     action = _get_input("Choice: ", stdin, stdout).lower()
 
-    if action == 'a':
+    if action == "a":
         # Accept as-is, promote to golden
         return GoldenItem(
             id=item.id,
@@ -84,7 +84,7 @@ def review_item(
             created_at=item.created_at,
         ), "accepted"
 
-    elif action == 'e':
+    elif action == "e":
         # Edit the item
         stdout.write("\nEditing item (press Enter to keep current value):\n")
 
@@ -98,7 +98,7 @@ def review_item(
 
         new_tags = _get_input(f"Tags [{', '.join(item.tags)}]: ", stdin, stdout)
         if new_tags:
-            tags = [t.strip() for t in new_tags.split(',')]
+            tags = [t.strip() for t in new_tags.split(",")]
         else:
             tags = item.tags
 
@@ -113,7 +113,7 @@ def review_item(
             created_at=item.created_at,
         ), "edited"
 
-    elif action == 'r':
+    elif action == "r":
         # Reject the item
         return GoldenItem(
             id=item.id,
@@ -126,11 +126,11 @@ def review_item(
             created_at=item.created_at,
         ), "rejected"
 
-    elif action == 's':
+    elif action == "s":
         # Skip, keep as draft
         return item, "skipped"
 
-    elif action == 'q':
+    elif action == "q":
         return None, "quit"
 
     else:
@@ -174,7 +174,7 @@ def review_dataset(
         if action == "quit":
             # Keep remaining items as-is
             reviewed_items.append(item)
-            reviewed_items.extend(items_to_review[i + 1:])
+            reviewed_items.extend(items_to_review[i + 1 :])
             skipped += len(items_to_review) - i
             break
 
@@ -222,16 +222,18 @@ def batch_accept(dataset: GoldenDataset, item_ids: list[str] | None = None) -> G
     for item in dataset.items:
         if item.status == "draft":
             if item_ids is None or item.id in item_ids:
-                new_items.append(GoldenItem(
-                    id=item.id,
-                    question=item.question,
-                    expected=item.expected,
-                    tags=item.tags,
-                    status="golden",
-                    sources=item.sources,
-                    metadata=item.metadata,
-                    created_at=item.created_at,
-                ))
+                new_items.append(
+                    GoldenItem(
+                        id=item.id,
+                        question=item.question,
+                        expected=item.expected,
+                        tags=item.tags,
+                        status="golden",
+                        sources=item.sources,
+                        metadata=item.metadata,
+                        created_at=item.created_at,
+                    )
+                )
             else:
                 new_items.append(item)
         else:
@@ -260,16 +262,18 @@ def batch_reject(dataset: GoldenDataset, item_ids: list[str]) -> GoldenDataset:
     new_items = []
     for item in dataset.items:
         if item.id in item_ids:
-            new_items.append(GoldenItem(
-                id=item.id,
-                question=item.question,
-                expected=item.expected,
-                tags=item.tags,
-                status="rejected",
-                sources=item.sources,
-                metadata=item.metadata,
-                created_at=item.created_at,
-            ))
+            new_items.append(
+                GoldenItem(
+                    id=item.id,
+                    question=item.question,
+                    expected=item.expected,
+                    tags=item.tags,
+                    status="rejected",
+                    sources=item.sources,
+                    metadata=item.metadata,
+                    created_at=item.created_at,
+                )
+            )
         else:
             new_items.append(item)
 

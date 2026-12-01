@@ -43,9 +43,13 @@ class MockAgent:
         should_pass = (question_hash % 100) < (pass_rate * 100)
 
         if should_pass:
-            answer = f"[MOCK ANSWER] Based on the information available, {question.lower().rstrip('?')}."
+            answer = (
+                f"[MOCK ANSWER] Based on the information available, {question.lower().rstrip('?')}."
+            )
         else:
-            answer = "[MOCK ANSWER] I don't have enough information to answer this question accurately."
+            answer = (
+                "[MOCK ANSWER] I don't have enough information to answer this question accurately."
+            )
 
         sources = None
         if include_sources:

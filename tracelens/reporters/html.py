@@ -99,14 +99,11 @@ def _generate_svg_chart(variants: list[ReportVariant], width: int = 500, height:
     svg_parts = [
         f'<svg viewBox="0 0 {width} {height}" xmlns="http://www.w3.org/2000/svg" '
         f'style="max-width: 100%; height: auto; font-family: system-ui, sans-serif;">',
-
         # Background
         f'<rect width="{width}" height="{height}" fill="#fafafa"/>',
-
         # Title
-        f'<text x="{width/2}" y="20" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2937">'
-        f'Success Rate vs Cost per Success</text>',
-
+        f'<text x="{width / 2}" y="20" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2937">'
+        f"Success Rate vs Cost per Success</text>",
         # Plot area background
         f'<rect x="{margin["left"]}" y="{margin["top"]}" '
         f'width="{plot_width}" height="{plot_height}" fill="white" stroke="#e5e7eb"/>',
@@ -124,7 +121,7 @@ def _generate_svg_chart(variants: list[ReportVariant], width: int = 500, height:
         cost_val = max_cost - i * (max_cost - min_cost) / 4
         svg_parts.append(
             f'<text x="{margin["left"] - 5}" y="{y + 4}" text-anchor="end" font-size="11" fill="#6b7280">'
-            f'${cost_val:.4f}</text>'
+            f"${cost_val:.4f}</text>"
         )
 
         # Vertical grid
@@ -137,17 +134,17 @@ def _generate_svg_chart(variants: list[ReportVariant], width: int = 500, height:
         sr_val = min_sr + i * (max_sr - min_sr) / 4
         svg_parts.append(
             f'<text x="{x}" y="{margin["top"] + plot_height + 20}" text-anchor="middle" font-size="11" fill="#6b7280">'
-            f'{sr_val:.0%}</text>'
+            f"{sr_val:.0%}</text>"
         )
 
     # Axis labels
     svg_parts.append(
-        f'<text x="{margin["left"] + plot_width/2}" y="{height - 10}" text-anchor="middle" font-size="12" fill="#374151">'
-        f'Success Rate</text>'
+        f'<text x="{margin["left"] + plot_width / 2}" y="{height - 10}" text-anchor="middle" font-size="12" fill="#374151">'
+        f"Success Rate</text>"
     )
     svg_parts.append(
-        f'<text x="15" y="{margin["top"] + plot_height/2}" text-anchor="middle" font-size="12" fill="#374151" '
-        f'transform="rotate(-90 15 {margin["top"] + plot_height/2})">Cost per Success ($)</text>'
+        f'<text x="15" y="{margin["top"] + plot_height / 2}" text-anchor="middle" font-size="12" fill="#374151" '
+        f'transform="rotate(-90 15 {margin["top"] + plot_height / 2})">Cost per Success ($)</text>'
     )
 
     # Plot points
@@ -168,7 +165,7 @@ def _generate_svg_chart(variants: list[ReportVariant], width: int = 500, height:
         label_y = y - 12 if y > margin["top"] + 30 else y + 20
         svg_parts.append(
             f'<text x="{x}" y="{label_y}" text-anchor="middle" font-size="10" fill="{color}" font-weight="500">'
-            f'{_escape(v.name)}</text>'
+            f"{_escape(v.name)}</text>"
         )
 
         # Pareto optimal marker
@@ -181,12 +178,12 @@ def _generate_svg_chart(variants: list[ReportVariant], width: int = 500, height:
     legend_y = height - 25
     svg_parts.append(
         f'<text x="{width - 100}" y="{legend_y}" font-size="10" fill="#6b7280">'
-        f'★ = Pareto optimal</text>'
+        f"★ = Pareto optimal</text>"
     )
 
-    svg_parts.append('</svg>')
+    svg_parts.append("</svg>")
 
-    return '\n'.join(svg_parts)
+    return "\n".join(svg_parts)
 
 
 def _generate_ranking_table(variants: list[ReportVariant]) -> str:
@@ -199,12 +196,12 @@ def _generate_ranking_table(variants: list[ReportVariant]) -> str:
 
     rows = []
     for i, v in enumerate(sorted_variants, 1):
-        pareto_badge = ' <span class="badge pareto">Pareto</span>' if v.is_pareto_optimal else ''
-        mock_badge = ' <span class="badge mock">Mock</span>' if v.is_mock else ''
+        pareto_badge = ' <span class="badge pareto">Pareto</span>' if v.is_pareto_optimal else ""
+        mock_badge = ' <span class="badge mock">Mock</span>' if v.is_mock else ""
 
         ci_text = f"({v.success_rate_ci[0]:.0%}-{v.success_rate_ci[1]:.0%})"
 
-        rows.append(f'''
+        rows.append(f"""
         <tr>
             <td>{i}</td>
             <td><strong>{_escape(v.name)}</strong>{pareto_badge}{mock_badge}</td>
@@ -214,9 +211,9 @@ def _generate_ranking_table(variants: list[ReportVariant]) -> str:
             <td>${v.total_cost:.4f}</td>
             <td>{v.avg_latency_ms:.0f}ms</td>
         </tr>
-        ''')
+        """)
 
-    return f'''
+    return f"""
     <table class="ranking-table">
         <thead>
             <tr>
@@ -230,10 +227,10 @@ def _generate_ranking_table(variants: list[ReportVariant]) -> str:
             </tr>
         </thead>
         <tbody>
-            {''.join(rows)}
+            {"".join(rows)}
         </tbody>
     </table>
-    '''
+    """
 
 
 def _generate_items_drilldown(items: list[ReportItem]) -> str:
@@ -245,15 +242,15 @@ def _generate_items_drilldown(items: list[ReportItem]) -> str:
     for item in items:
         status_class = "pass" if item.passed else "fail"
         status_text = "PASS" if item.passed else "FAIL"
-        tags_html = ''.join(f'<span class="tag">{_escape(t)}</span>' for t in (item.tags or []))
+        tags_html = "".join(f'<span class="tag">{_escape(t)}</span>' for t in (item.tags or []))
 
-        item_cards.append(f'''
+        item_cards.append(f"""
         <div class="item-card {status_class}">
             <div class="item-header">
                 <span class="item-id">{_escape(item.id)}</span>
                 <span class="item-status {status_class}">{status_text}</span>
                 <span class="item-score">Score: {item.score:.2f}</span>
-                {f'<span class="item-variant">{_escape(item.variant)}</span>' if item.variant else ''}
+                {f'<span class="item-variant">{_escape(item.variant)}</span>' if item.variant else ""}
             </div>
             <div class="item-tags">{tags_html}</div>
             <div class="item-content">
@@ -269,19 +266,19 @@ def _generate_items_drilldown(items: list[ReportItem]) -> str:
                     <label>Actual:</label>
                     <p>{_escape(item.actual)}</p>
                 </div>
-                {f'<div class="field"><label>Judge Reasoning:</label><p class="reasoning">{_escape(item.judge_reasoning)}</p></div>' if item.judge_reasoning else ''}
+                {f'<div class="field"><label>Judge Reasoning:</label><p class="reasoning">{_escape(item.judge_reasoning)}</p></div>' if item.judge_reasoning else ""}
             </div>
             <div class="item-meta">
                 Cost: ${item.cost:.6f} | Latency: {item.latency_ms:.0f}ms
             </div>
         </div>
-        ''')
+        """)
 
-    return f'''
+    return f"""
     <div class="items-container">
-        {''.join(item_cards)}
+        {"".join(item_cards)}
     </div>
-    '''
+    """
 
 
 def generate_html_report(data: ReportData) -> str:
@@ -306,7 +303,7 @@ def generate_html_report(data: ReportData) -> str:
         passed = total = 0
         pass_rate = 0
 
-    return f'''<!DOCTYPE html>
+    return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -443,7 +440,7 @@ def generate_html_report(data: ReportData) -> str:
 <body>
     <div class="container">
         <h1>{_escape(data.title)}</h1>
-        {f'<p class="description">{_escape(data.description)}</p>' if data.description else ''}
+        {f'<p class="description">{_escape(data.description)}</p>' if data.description else ""}
 
         <div class="summary-grid">
             <div class="summary-card">
@@ -460,9 +457,9 @@ def generate_html_report(data: ReportData) -> str:
             </div>
         </div>
 
-        {f'<div class="recommendation"><strong>Recommendation:</strong> {_escape(data.recommendation)}</div>' if data.recommendation else ''}
+        {f'<div class="recommendation"><strong>Recommendation:</strong> {_escape(data.recommendation)}</div>' if data.recommendation else ""}
 
-        {f'<h2>Cost vs Accuracy</h2><div class="chart-container">{chart_svg}</div>' if chart_svg else ''}
+        {f'<h2>Cost vs Accuracy</h2><div class="chart-container">{chart_svg}</div>' if chart_svg else ""}
 
         <h2>Variant Ranking</h2>
         {ranking_table}
@@ -476,7 +473,7 @@ def generate_html_report(data: ReportData) -> str:
     </div>
 </body>
 </html>
-'''
+"""
 
 
 def save_html_report(data: ReportData, path: str) -> None:
@@ -487,5 +484,5 @@ def save_html_report(data: ReportData, path: str) -> None:
         path: Output file path
     """
     html_content = generate_html_report(data)
-    with open(path, 'w', encoding='utf-8') as f:
+    with open(path, "w", encoding="utf-8") as f:
         f.write(html_content)

@@ -35,7 +35,8 @@ def detect_repeated_steps(
         # Check if this step has attempt markers (indicates configured retry behavior)
         step_instances = [s for s in trace.steps if s.name == name]
         attempt_numbers = [
-            s.extra.get("attempt") for s in step_instances
+            s.extra.get("attempt")
+            for s in step_instances
             if s.extra and s.extra.get("attempt") is not None
         ]
         has_attempt_markers = len(attempt_numbers) == len(step_instances)

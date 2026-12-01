@@ -105,9 +105,7 @@ def test_render_comparison_text_contains_key_sections(
     assert "Best" in output
 
 
-def test_comparison_to_dict_round_trips_key_fields(
-    sample_trace_dict, sample_trace_reflective_dict
-):
+def test_comparison_to_dict_round_trips_key_fields(sample_trace_dict, sample_trace_reflective_dict):
     comparison = _sample_comparison(sample_trace_dict, sample_trace_reflective_dict)
     data = comparison_to_dict(comparison)
 
@@ -132,9 +130,7 @@ def _sample_batch(sample_trace_dict, sample_trace_reflective_dict):
     )
 
 
-def test_render_batch_text_contains_key_sections(
-    sample_trace_dict, sample_trace_reflective_dict
-):
+def test_render_batch_text_contains_key_sections(sample_trace_dict, sample_trace_reflective_dict):
     summary = _sample_batch(sample_trace_dict, sample_trace_reflective_dict)
     output = render_batch_text(summary)
 
