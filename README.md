@@ -6,6 +6,14 @@ TraceLens is a CLI-first evaluation toolkit for LLM agents. It complements produ
 
 No server required. CI-friendly. Zero core dependencies.
 
+## How It Works
+
+![TraceLens Workflow](docs/diagrams/tracelens-workflow.png)
+
+The workflow: generate draft Q&A pairs from your documents, review and promote them to golden status, then run your agent variants against the golden set. TraceLens computes confidence intervals, identifies Pareto-optimal designs, and fails CI only on statistically significant regressions.
+
+[Interactive diagram](docs/diagrams/tracelens-workflow.html) (download and open locally, or use [htmlpreview.github.io](https://htmlpreview.github.io/))
+
 ## Quick Start
 
 ```bash
