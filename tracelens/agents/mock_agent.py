@@ -6,7 +6,7 @@ clearly labeled as [MOCK] to distinguish from real agent outputs.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Optional
 
 from tracelens.agents.adapter import AgentResult, variant

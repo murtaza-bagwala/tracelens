@@ -2,9 +2,6 @@
 
 import json
 import tempfile
-from pathlib import Path
-
-import pytest
 
 from tracelens.config import ExperimentConfig, load_config
 

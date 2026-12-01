@@ -101,10 +101,10 @@ def test_retries_without_reflection_do_not_help():
     review = analyze_trace(trace, AnalyzerConfig(configured_retries=2))
     assert not any(issue.category == "repeated_step" for issue in review.issues)
 
-    # But without configured_retries hint, legacy behavior flags it
-    review_legacy = analyze_trace(trace)
-    # With attempt markers present, it still won't flag within default threshold
-    # because attempt markers indicate intentional retries
+    # Without configured_retries hint, with attempt markers present, it still won't
+    # flag within default threshold because attempt markers indicate intentional retries
+    review_no_config = analyze_trace(trace)
+    assert not any(issue.category == "repeated_step" for issue in review_no_config.issues)
 
 
 def test_retries_exhausted_without_reflection_reports_last_evaluator_reason():

@@ -10,16 +10,25 @@ No server required. CI-friendly. Zero core dependencies.
 
 ```bash
 # Install
-pip install tracelens
+pip install tracelens  # or: agentgold, agentbench, goldenevals
 
-# Analyze a trace
-tracelens analyze trace.json
+# 1. Generate draft Q&A pairs from your documents
+tracelens dataset generate \
+  --docs my_docs/ \
+  --output drafts.jsonl \
+  --num-questions 10
 
-# Compare two architectures
-tracelens compare baseline.json reflective.json
+# 2. Review and promote to golden status
+tracelens dataset review drafts.jsonl --accept-all
 
-# Run an experiment over a dataset
-tracelens experiment dataset.json --config baseline.json --config reflective.json
+# 3. Check dataset health
+tracelens dataset check drafts.jsonl
+
+# 4. Run evaluation with HTML report
+tracelens run drafts.jsonl --report report.html --output results.json
+
+# 5. Use as CI regression gate
+tracelens run drafts.jsonl --baseline results.json --fail-on-drop 0.05
 ```
 
 ## Features
@@ -32,7 +41,7 @@ Create and maintain versioned datasets of human-verified question/answer pairs:
 # Check dataset health (duplicates, coverage, missing fields)
 tracelens dataset check golden_set.jsonl
 
-# Generate draft Q&A pairs from documents (requires model)
+# Generate draft Q&A pairs from documents
 tracelens dataset generate --docs policy_docs.md --output drafts.jsonl
 
 # Review and promote drafts to golden status
@@ -88,9 +97,17 @@ However, gpt-3.5 has lower cost per success. Both are Pareto-optimal.
 ### CI Integration
 
 ```bash
-# Fail CI if accuracy drops significantly from baseline
-tracelens run experiment.yaml --baseline results.json --fail-on-drop 0.05
+# Establish baseline
+tracelens run golden_set.jsonl --output baseline.json
+
+# Regression gate: fail CI only on statistically significant drops
+tracelens run golden_set.jsonl \
+  --baseline baseline.json \
+  --fail-on-drop 0.05 \
+  --report report.html
 ```
+
+The regression gate uses Wilson score intervals to avoid false positives from random variation. CI only fails when the confidence intervals don't overlap.
 
 ## How This Differs from Langfuse/Phoenix
 
@@ -142,11 +159,20 @@ tracelens experiment golden_set.jsonl \
 
 ## Roadmap
 
+Completed:
+- [x] Golden dataset management (generate, review, check)
+- [x] Regression gate with statistical significance
+- [x] Judge calibration (Cohen's kappa)
+- [x] Self-contained HTML report with inline SVG
+- [x] Pareto frontier cost/accuracy analysis
+- [x] Wilson score intervals for success rates
+
+Planned:
 - [ ] OTel GenAI / Langfuse trace import
 - [ ] Export traces back to Langfuse
 - [ ] Mine production failures into golden set
 - [ ] Documentation site
-- [ ] HTML report with interactive charts
+- [ ] Interactive chart filtering in HTML report
 
 ## License
 

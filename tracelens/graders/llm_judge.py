@@ -8,8 +8,7 @@ from dataclasses import dataclass, field
 from typing import Any, Optional
 
 from tracelens.graders.base import GradeInput, GradeResult
-from tracelens.runtime.model_client import ModelClient, MockModelClient
-
+from tracelens.runtime.model_client import MockModelClient, ModelClient
 
 # Evaluation criteria templates
 CRITERIA_PROMPTS = {

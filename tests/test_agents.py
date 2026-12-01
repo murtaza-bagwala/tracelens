@@ -4,7 +4,6 @@ import pytest
 
 from tracelens.agents import AgentAdapter, AgentResult, MockAgent, variant
 from tracelens.agents.adapter import (
-    _AGENT_REGISTRY,
     clear_registry,
     get_agent,
     list_agents,

@@ -8,7 +8,7 @@ from tracelens.graders import (
     RuleBasedGrader,
 )
 from tracelens.graders.base import GradeInput
-from tracelens.graders.rule_based import Rule, tag_condition, contains_check
+from tracelens.graders.rule_based import Rule, contains_check, tag_condition
 
 
 def _make_input(

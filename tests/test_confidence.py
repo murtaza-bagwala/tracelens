@@ -1,10 +1,7 @@
 """Tests for confidence interval and statistical analysis."""
 
-import pytest
-
 from tracelens.analyzer.confidence import (
     ConfidenceInterval,
-    ParetoPoint,
     VariantStats,
     bootstrap_ci,
     compute_pareto_frontier,

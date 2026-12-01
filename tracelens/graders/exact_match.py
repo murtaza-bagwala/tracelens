@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from tracelens.graders.base import GradeInput, GradeResult
 
@@ -69,7 +69,7 @@ class ExactMatchGrader:
             return GradeResult(
                 passed=False,
                 score=similarity * 0.5,  # Cap partial credit at 0.5
-                reason=f"Response does not exactly match expected answer",
+                reason="Response does not exactly match expected answer",
                 details={
                     "match_type": "partial",
                     "actual_length": len(input.actual),

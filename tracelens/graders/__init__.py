@@ -13,7 +13,7 @@ Graders return a GradeResult containing:
 - details: Additional metadata for debugging/analysis
 """
 
-from tracelens.graders.base import GradeResult, Grader
+from tracelens.graders.base import Grader, GradeResult
 from tracelens.graders.exact_match import ExactMatchGrader
 from tracelens.graders.keyword import KeywordGrader
 from tracelens.graders.llm_judge import LLMJudgeGrader
