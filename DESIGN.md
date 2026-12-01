@@ -176,34 +176,46 @@ The phases below are the feature breakdown; the versions are the shippable
 milestones. Each version should be independently useful, not a stepping
 stone that only pays off later.
 
-### V0.1 — Minimal runtime
+### V0.1 — Minimal runtime ✅
 Goal → Planner → Executor → Done. No reflection, no retries.
 Log every step. Emit latency, tokens, cost per run.
 *Ships: you can run one loop shape over a dataset and get numbers back.*
 
-### V0.2 — Reflection & retry
-Add Evaluator + Reflection node. Retry until pass or max attempts.
-Compare **reflection ON vs OFF** and **1 vs 2 vs 5 retries** on the same
-dataset.
-*Ships: the first real comparison — does reflection pay for itself?*
+### V0.2 — Golden Dataset Toolkit ✅ (Current)
+- Honest reflection (no keyword leakage)
+- OpenAI-compatible model client with disk cache
+- Multiple graders (exact, keyword, rule-based, LLM-as-judge)
+- @variant decorator for bring-your-own-agent
+- YAML/JSON experiment config
+- Statistical analysis with CIs, cost-per-success, Pareto ranking
+- Golden dataset JSONL format with health checks
+- CI integration with regression gates
 
-### V0.3 — Benchmarking
-Run the same dataset through N loop configs in one command. Generate a
-comparison report (accuracy/cost/latency table, not just logs).
-*Ships: the killer feature — Experiment A vs Experiment B, side by side.*
+### V0.3 — Production Integration
+- OTel GenAI / Langfuse trace import
+- Export traces back to Langfuse/Phoenix
+- Mine production failures into the golden set
+- HTML report with interactive SVG charts
+- Judge calibration (measure agreement with human labels)
 
-### V0.4 — Memory & plugins
+### V0.4 — Memory & Plugins
 Working memory node (search → remember → answer), comparable ON/OFF.
 Planner/evaluator/executor become drop-in plugins — a new file in
 `runtime/` with the right interface just works, no core changes.
 *Ships: third-party planners and evaluators without touching the runtime.*
 
-### V1.0 — Experiment platform
+### V1.0 — Experiment Platform
 CLI + web dashboard. Visual timeline per run (click a node, see its
 prompt/output/cost). Save and compare historical experiments. Leaderboards
 over reusable benchmark datasets. Publish/share loop templates.
 *Ships: the Hugging-Face-for-reasoning-loops layer — a place to publish a
 loop architecture and let others benchmark it against their own data.*
+
+### Future Considerations
+- Multi-turn conversation evaluation
+- Streaming response evaluation
+- Cost optimization recommendations
+- A/B test traffic splitting integration
 
 ## 10. Open questions to resolve before V0.1
 

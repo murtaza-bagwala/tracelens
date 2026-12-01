@@ -4,24 +4,54 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tracelens"
-version = "0.1.0"
-description = "Analyze AI agent execution traces and suggest reasoning-architecture improvements."
+version = "0.2.0"
+description = "Build, maintain, and test against golden datasets for LLM agents."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Murtaza Bagwala" }]
+keywords = ["llm", "evaluation", "agents", "testing", "golden-dataset", "ai"]
 classifiers = [
-    "Programming Language :: Python :: 3",
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Testing",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = ["pytest>=8.0", "ruff>=0.4.0"]
+yaml = ["pyyaml>=6.0"]
+pdf = ["pypdf>=4.0"]
+all = ["pyyaml>=6.0", "pypdf>=4.0"]
+
+[project.urls]
+Homepage = "https://github.com/your-username/tracelens"
+Documentation = "https://github.com/your-username/tracelens#readme"
+Repository = "https://github.com/your-username/tracelens"
+Changelog = "https://github.com/your-username/tracelens/blob/main/CHANGELOG.md"
 
 [project.scripts]
 tracelens = "tracelens.cli.main:main"
 
 [tool.setuptools.packages.find]
 include = ["tracelens*"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]

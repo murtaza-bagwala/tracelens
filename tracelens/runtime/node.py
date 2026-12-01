@@ -35,10 +35,12 @@ class LoopContext:
     plan: str = ""
     draft_answer: str = ""
     critique: str = ""
-    # Reference terms the evaluator's last verdict found missing from the
-    # answer; set by the loop runner after each evaluator run, consumed by
-    # the reflection node to build a concrete critique.
-    missing_keywords: tuple = ()
+    # Evaluator's score from the last attempt (0.0-1.0). Used by reflection
+    # to provide non-revealing feedback. We do NOT expose missing_keywords
+    # because that would leak the reference answer and allow trivial "cheating".
+    eval_score: Optional[float] = None
+    # Evaluator's verdict reason (should NOT reveal reference-specific terms)
+    eval_reason: Optional[str] = None
 
 
 class LoopNode(Protocol):

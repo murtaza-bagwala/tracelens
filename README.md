@@ -1,260 +1,157 @@
 # TraceLens
 
-Analyze AI agent execution traces and get back concrete, actionable suggestions
-for improving the reasoning architecture — not just a trace viewer, a review.
+**Build, maintain, and test against golden datasets for your LLM agents.**
 
-Point it at a JSON trace of an agent run (planner/LLM calls, tool calls,
-retrieval steps, ...) and it tells you: where the time went, where the tokens
-and cost went, and what's likely wrong (thin retrieval, a runaway retry loop,
-a step that silently errored, a failure that correlates with an earlier
-issue). Point it at *two or more* traces — e.g. the same task run through two
-different loop configurations — and it ranks them side by side. Point it at a
-whole directory of traces and it summarizes the batch: success rate, average
-cost/latency/tokens, and which issues show up most often across the dataset.
+TraceLens is a CLI-first evaluation toolkit for LLM agents. It complements production observability tools like Langfuse and Phoenix: while they observe what happens in production, TraceLens builds the golden dataset, checks every change against it with honest statistics, and recommends which agent design to ship.
 
-Point it at a dataset and two or more loop *configs* (planner/executor/
-evaluator/reflection/retries) instead, and it actually **runs** each config
-over every row — with a deterministic mock model backend, no API key
-required — and prints a ranked comparison: does reflection pay for itself?
-Do retries alone help, or only retries *plus* reflection?
+No server required. CI-friendly. Zero core dependencies.
 
-See [DESIGN.md](DESIGN.md) for the longer-term vision (an experimentation
-platform for reasoning-loop architectures). This tool is both the analysis
-layer of that vision (usable today against traces you already have) and a
-first slice of the execution layer (running configured loops over a dataset
-yourself, rather than hand-authoring trace JSON).
-
-## Install
+## Quick Start
 
 ```bash
-pip install -e ".[dev]"
+# Install
+pip install tracelens
+
+# Analyze a trace
+tracelens analyze trace.json
+
+# Compare two architectures
+tracelens compare baseline.json reflective.json
+
+# Run an experiment over a dataset
+tracelens experiment dataset.json --config baseline.json --config reflective.json
 ```
 
-Requires Python 3.10+. No runtime dependencies.
+## Features
 
-## Quickstart
+### Golden Dataset Management
+
+Create and maintain versioned datasets of human-verified question/answer pairs:
 
 ```bash
-# Analyze a single trace
-tracelens analyze examples/sample_trace.json
+# Check dataset health (duplicates, coverage, missing fields)
+tracelens dataset check golden_set.jsonl
 
-# Same, as JSON (for piping into other tools)
-tracelens analyze examples/sample_trace.json --format json
+# Generate draft Q&A pairs from documents (requires model)
+tracelens dataset generate --docs policy_docs.md --output drafts.jsonl
 
-# Analyze every trace in a directory and get an aggregate summary
-tracelens analyze examples/
-
-# Compare two (or more) architectures on the same task
-tracelens compare examples/sample_trace.json examples/sample_trace_reflective.json
-
-# Compare every trace in a directory
-tracelens compare examples/
-
-# Actually run two loop architectures over the same dataset and compare them
-tracelens experiment examples/datasets/insurance_faq.json \
-  --config examples/configs/baseline.json \
-  --config examples/configs/reflective.json
+# Review and promote drafts to golden status
+tracelens dataset review drafts.jsonl --output golden_set.jsonl
 ```
 
-## Commands
+### Honest Evaluation
 
-### `tracelens analyze <path>`
+TraceLens fixes common evaluation pitfalls:
 
-Analyzes one execution trace and prints a review: statistics, detected
-issues, and suggestions.
+- **No keyword leakage**: Reflection prompts don't reveal reference answer terms
+- **Mock results labeled**: Mock client outputs are clearly marked `[MOCK]`
+- **Statistical rigor**: Wilson score intervals, bootstrap CIs, Pareto ranking
+- **Configured retry awareness**: Intentional retries aren't flagged as runaway loops
 
-If `<path>` is a directory instead of a file, it analyzes every `*.json` file
-inside (non-recursive, sorted by filename) and prints a **batch summary**
-instead: success rate, average duration/tokens/cost across the batch, how
-often each issue category fired, and a one-line status per trace.
+### Bring Your Own Agent
 
-| Flag | Default | Meaning |
-|---|---|---|
-| `--format {text,json}` | `text` | Output format. |
-| `--min-documents N` | `3` | Retrieval steps returning fewer documents than this are flagged. |
-| `--latency-threshold F` | `0.3` | A tool/retrieval step consuming more than this share of total time is flagged. |
-| `--token-threshold F` | `0.5` | A single LLM step consuming more than this share of total tokens is flagged. |
-| `--cost-threshold F` | `0.5` | A single step consuming more than this share of total cost is flagged. |
-
-### `tracelens compare <path> [<path> ...]`
-
-Analyzes two or more traces and prints a side-by-side comparison table,
-ranking each entry on success, duration, tokens, cost, and issue count (the
-metrics that were tied are marked `tie`).
-
-Any argument that's a directory is expanded to the sorted `*.json` files
-inside it, so `tracelens compare traces/` and
-`tracelens compare traces/a.json extra_run.json` (a directory mixed with an
-individual file) both work. At least two trace files are required after
-expansion.
-
-| Flag | Default | Meaning |
-|---|---|---|
-| `--format {text,json}` | `text` | Output format. |
-| `--labels a,b,...` | filename stems | One label per trace path, in order. |
-| `--min-documents` / `--latency-threshold` / `--token-threshold` / `--cost-threshold` | same as `analyze` | Detector thresholds, shared across all traces being compared. |
-
-### `tracelens experiment <dataset> --config <config> --config <config> ...`
-
-Actually **runs** two or more loop configs over every row of a dataset (with
-a deterministic mock model backend — no API key, no network calls), then
-aggregates each config's results with the same analyzer used by `analyze`
-and ranks the configs against each other.
-
-| Flag | Default | Meaning |
-|---|---|---|
-| `--config` | *(required, ≥2)* | Path to a loop config JSON file. Repeat once per config to compare. |
-| `--format {text,json}` | `text` | Output format. |
-| `--labels a,b,...` | each config's `name` field | One label per `--config`, in order. |
-| `--min-documents` / `--latency-threshold` / `--token-threshold` / `--cost-threshold` | same as `analyze` | Detector thresholds, applied to every generated trace before aggregation. |
-
-## Trace format
-
-A trace is a JSON object describing one run of an agent against one task:
-
-```json
-{
-  "task": "Recommend a travel insurance policy",
-  "success": true,
-  "error": null,
-  "steps": [
-    {
-      "name": "retrieve_policy",
-      "type": "retrieval",
-      "duration_ms": 80,
-      "documents_found": 2,
-      "tokens": null,
-      "cost": 0.0002,
-      "input": "...",
-      "output": "...",
-      "error": null
-    }
-  ]
-}
-```
-
-| Field | Required | Meaning |
-|---|---|---|
-| `task` | no | Free-text description of what the agent was asked to do. |
-| `success` | no (default `true`) | Whether the run succeeded overall. |
-| `error` | no | Overall failure reason, if `success` is `false`. |
-| `steps` | yes | Ordered list of step objects (see below). |
-
-Each step requires `name` and `type` (`type` is typically one of `llm`,
-`tool`, or `retrieval` — anything else is counted as "other"). All other
-fields are optional:
-
-| Field | Meaning |
-|---|---|
-| `duration_ms` | How long the step took, in milliseconds. |
-| `tokens` | Tokens consumed by an `llm` step. |
-| `cost` | Dollar cost attributed to this step (any step type — LLM tokens, a paid tool/API call, etc.). |
-| `documents_found` | Number of documents returned by a `retrieval` step. |
-| `input` / `output` | Whatever you want to keep for debugging; not used by the analyzer. |
-| `error` | Set if this specific step failed, independent of overall `success`. |
-
-Unknown fields are preserved but ignored by the analyzer.
-
-## What it detects
-
-| Category | Trigger |
-|---|---|
-| `low_retrieval_documents` | A retrieval step returned fewer than `--min-documents`. |
-| `latency_bottleneck` | A tool/retrieval step dominates total execution time. |
-| `token_concentration` | A single LLM step consumes most of the run's tokens. |
-| `cost_concentration` | A single step consumes most of the run's cost. |
-| `repeated_step` | The same step name executed more than once (retry-loop signature). |
-| `step_error` | A step reported its own error. |
-| `failure` | The overall run failed; correlated with an earlier flagged step when possible. |
-
-Each detected issue maps to a suggestion (e.g. "cache or parallelize this
-step", "add a reflection step before returning").
-
-## Dataset format (for `tracelens experiment`)
-
-A dataset is a JSON object with a name and a list of rows to run through a
-loop:
-
-```json
-{
-  "name": "insurance_faq",
-  "rows": [
-    {
-      "id": "deductible",
-      "input": "What is the deductible on the Basic Travel plan?",
-      "reference": "The Basic Travel plan has a $250 deductible per claim.",
-      "context": "The Basic Travel plan is our entry-level travel insurance product..."
-    }
-  ]
-}
-```
-
-| Field | Required | Meaning |
-|---|---|---|
-| `id` | yes | Row identifier, used as its label within a batch. |
-| `input` | yes | The task/question given to the loop. |
-| `reference` | yes | The expected answer, scored against by the mock evaluator. |
-| `context` | no | What a real retrieval step would have found. Ignored by a `single_call` executor; used by a `rag` executor. |
-| `metadata` | no | Free-form extra fields (e.g. category, difficulty). Not used by the runtime today. |
-
-## Loop config format (for `tracelens experiment`)
-
-A loop config describes one swappable reasoning-loop architecture:
-
-```json
-{
-  "name": "reflective",
-  "planner": { "type": "llm" },
-  "executor": { "type": "rag" },
-  "evaluator": { "type": "keyword_overlap", "pass_threshold": 0.6 },
-  "reflection": { "enabled": true },
-  "retries": 2
-}
-```
-
-| Field | Meaning |
-|---|---|
-| `name` | Config name, used as its label if `--labels` isn't given. |
-| `planner.type` | `"none"` (skip planning) or `"llm"`. |
-| `executor.type` | `"single_call"` (answers from the task alone, no grounding) or `"rag"` (grounds its answer in the row's `context`). |
-| `evaluator.type` | `"keyword_overlap"` — the only evaluator today; scores the answer against the reference's content words. `pass_threshold` (default `0.6`) is the minimum coverage to pass. |
-| `reflection.enabled` | Whether a failed attempt gets a critique (built from the evaluator's missing terms) before retrying. |
-| `retries` | Max retries after the first attempt. Restarts from the planner each retry, so a critique can correct a bad plan, not just a bad answer. |
-
-The loop runs against a fully deterministic mock model backend (see
-`tracelens.MockModelClient`) — no API key or network access needed. A real
-provider adapter isn't wired in yet.
-
-## Using it as a library
+Wrap your agent with the `@variant` decorator:
 
 ```python
-from tracelens import ExecutionTrace, analyze_trace, compare_traces, analyze_batch
+from tracelens.agents import AgentResult, variant
 
-trace = ExecutionTrace.load("examples/sample_trace.json")
-review = analyze_trace(trace)
-print(review.issues, review.suggestions)
-
-# Compare architectures
-baseline = ExecutionTrace.load("examples/sample_trace.json")
-reflective = ExecutionTrace.load("examples/sample_trace_reflective.json")
-comparison = compare_traces([("baseline", baseline), ("reflective", reflective)])
-print(comparison.best)  # {"success": "reflective", "total_cost": "baseline", ...}
-
-# Actually run loop configs over a dataset (instead of loading pre-made traces)
-from tracelens import Dataset, LoopConfig, run_experiment, compare_experiments
-
-dataset = Dataset.load("examples/datasets/insurance_faq.json")
-baseline_cfg = LoopConfig.load("examples/configs/baseline.json")
-reflective_cfg = LoopConfig.load("examples/configs/reflective.json")
-
-entries = run_experiment(dataset, [("baseline", baseline_cfg), ("reflective", reflective_cfg)])
-experiment_comparison = compare_experiments(entries)
-print(experiment_comparison.best)  # {"success_rate": "reflective", "avg_cost": "baseline", ...}
+@variant("my_agent")
+def my_agent(question: str, config: dict | None = None) -> AgentResult:
+    answer = call_my_llm(question, **config or {})
+    return AgentResult(
+        answer=answer,
+        sources=["doc1.txt"],
+        usage={"tokens_in": 100, "cost": 0.001}
+    )
 ```
 
-## Development
+### Multiple Graders
+
+- **Exact match**: Strict string comparison
+- **Keyword**: Check for required terms from reference
+- **Rule-based**: Conditional rules (e.g., HANDOFF scenarios)
+- **LLM-as-judge**: Configurable evaluation criteria
+
+### Statistical Analysis
+
+```
+Variant     Success Rate (95% CI)    Cost/Success    Pareto
+─────────────────────────────────────────────────────────────
+gpt-4       87% (79%-93%)            $0.0234         ✓
+gpt-3.5     71% (62%-79%)            $0.0089         ✓
+baseline    45% (36%-54%)            $0.0156         
+
+Recommendation: gpt-4 is significantly better than gpt-3.5 (non-overlapping CIs).
+However, gpt-3.5 has lower cost per success. Both are Pareto-optimal.
+```
+
+### CI Integration
 
 ```bash
-pip install -e ".[dev]"
-pytest
+# Fail CI if accuracy drops significantly from baseline
+tracelens run experiment.yaml --baseline results.json --fail-on-drop 0.05
 ```
+
+## How This Differs from Langfuse/Phoenix
+
+| Tool | Purpose |
+|------|---------|
+| **Langfuse/Phoenix** | Observe production: traces, latency, costs, user feedback |
+| **TraceLens** | Build the test suite: golden datasets, regression testing, ship decisions |
+
+Langfuse tells you what happened. TraceLens tells you what to ship.
+
+They're complementary: use Langfuse to observe production, then mine failures into your TraceLens golden set. Use TraceLens to validate changes before they reach production.
+
+## Installation
+
+```bash
+# Core (zero dependencies)
+pip install tracelens
+
+# With YAML config support
+pip install "tracelens[yaml]"
+
+# With PDF document parsing for dataset generation
+pip install "tracelens[pdf]"
+
+# Everything
+pip install "tracelens[all]"
+```
+
+## Example: Insurance Chatbot
+
+See `examples/insurance_chatbot/` for a complete worked example:
+
+```bash
+cd examples/insurance_chatbot
+python agent.py  # Test the agent
+
+# Run evaluation
+tracelens experiment golden_set.jsonl \
+  --config ../../examples/configs/baseline.json \
+  --config ../../examples/configs/reflective.json
+```
+
+## Documentation
+
+- [DESIGN.md](DESIGN.md) - Architecture and roadmap
+- [CONTRIBUTING.md](CONTRIBUTING.md) - How to contribute
+- [CHANGELOG.md](CHANGELOG.md) - Version history
+- [examples/](examples/) - Worked examples
+
+## Roadmap
+
+- [ ] OTel GenAI / Langfuse trace import
+- [ ] Export traces back to Langfuse
+- [ ] Mine production failures into golden set
+- [ ] Documentation site
+- [ ] HTML report with interactive charts
+
+## License
+
+MIT License - see [LICENSE](LICENSE)
+
+---
+
+*TraceLens: Because "it works on my prompt" isn't good enough for production.*

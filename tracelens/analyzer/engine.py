@@ -23,6 +23,10 @@ class AnalyzerConfig:
     token_threshold: float = DEFAULT_TOKEN_THRESHOLD
     cost_threshold: float = DEFAULT_COST_THRESHOLD
     min_documents: int = DEFAULT_MIN_DOCUMENTS
+    # Number of retries configured in the loop config. When set, the repeated-step
+    # detector will not flag steps that repeat within this limit (since they're
+    # intentional retries, not runaway loops).
+    configured_retries: int | None = None
 
 
 def analyze_trace(trace: ExecutionTrace, config: AnalyzerConfig | None = None) -> Review:
@@ -37,7 +41,7 @@ def analyze_trace(trace: ExecutionTrace, config: AnalyzerConfig | None = None) -
     )
     issues += detect_token_concentration(trace, threshold=config.token_threshold)
     issues += detect_cost_concentration(trace, threshold=config.cost_threshold)
-    issues += detect_repeated_steps(trace)
+    issues += detect_repeated_steps(trace, configured_retries=config.configured_retries)
     issues += detect_step_errors(trace)
     # Failure correlation runs last so it can reference issues already found above.
     issues += detect_failure(trace, prior_issues=issues)
