@@ -10,7 +10,11 @@ _RULE = "-" * 48
 # (row title, best-metric key or None, value extractor)
 _COMPARISON_ROWS = [
     ("Success", "success", lambda review: "Yes" if review.statistics.success else "No"),
-    ("Duration (s)", "duration_ms", lambda review: f"{review.statistics.total_duration_seconds:.2f}"),
+    (
+        "Duration (s)",
+        "duration_ms",
+        lambda review: f"{review.statistics.total_duration_seconds:.2f}",
+    ),
     ("Steps", None, lambda review: str(review.statistics.step_count)),
     ("LLM Calls", None, lambda review: str(review.statistics.llm_calls)),
     ("Tool Calls", None, lambda review: str(review.statistics.tool_calls)),
@@ -87,9 +91,7 @@ def render_batch_text(summary: BatchSummary) -> str:
     lines.append("Issue Frequency:")
     lines.append("")
     if summary.issue_counts:
-        for category, num in sorted(
-            summary.issue_counts.items(), key=lambda kv: (-kv[1], kv[0])
-        ):
+        for category, num in sorted(summary.issue_counts.items(), key=lambda kv: (-kv[1], kv[0])):
             lines.append(f"- {category}: {num}")
     else:
         lines.append("- No significant issues detected across the batch.")

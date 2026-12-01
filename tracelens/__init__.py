@@ -35,7 +35,13 @@ from tracelens.reporters.text import (
     render_text,
 )
 from tracelens.runtime.loop import run_loop
-from tracelens.runtime.model_client import MockModelClient, ModelClient, ModelResponse
+from tracelens.runtime.model_client import (
+    MockModelClient,
+    ModelClient,
+    ModelResponse,
+    OpenAIClient,
+    create_client,
+)
 
 __version__ = "0.1.0"
 
@@ -68,6 +74,8 @@ __all__ = [
     "ModelClient",
     "ModelResponse",
     "MockModelClient",
+    "OpenAIClient",
+    "create_client",
     "run_loop",
     "run_experiment",
     "compare_experiments",

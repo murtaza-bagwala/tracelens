@@ -1,0 +1,45 @@
+# Insurance Chatbot Evaluation Experiment
+# 
+# This example demonstrates how to evaluate different agent configurations
+# against a golden dataset using TraceLens.
+
+name: insurance_chatbot_eval
+description: Evaluate insurance chatbot variants on policy questions
+
+dataset: golden_set.jsonl
+
+# Agent to evaluate (use mock for testing without API keys)
+agent: mock
+
+# Variants to compare
+variants:
+  - name: baseline
+    config:
+      pass_rate: 0.5
+      include_sources: false
+
+  - name: with_sources
+    config:
+      pass_rate: 0.6
+      include_sources: true
+
+  - name: high_quality
+    config:
+      pass_rate: 0.8
+      include_sources: true
+
+# Grading configuration
+graders:
+  - type: keyword
+    pass_threshold: 0.6
+
+  - type: rule_based
+    # Uses built-in HANDOFF rule for escalation scenarios
+
+# Run each item multiple times for statistical reliability
+repeats: 3
+
+# Output configuration
+output:
+  format: text
+  include_per_item: true

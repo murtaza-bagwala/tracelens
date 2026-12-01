@@ -17,6 +17,7 @@ _KNOWN_STEP_FIELDS = {
     "input",
     "output",
     "error",
+    "extra",
 }
 
 
@@ -42,7 +43,10 @@ class Step:
         if "type" not in data:
             raise ValueError(f"Step '{data['name']}' is missing required field 'type'")
 
+        # Merge explicitly provided "extra" field with any unknown fields
         extra = {k: v for k, v in data.items() if k not in _KNOWN_STEP_FIELDS}
+        if "extra" in data and isinstance(data["extra"], dict):
+            extra = {**data["extra"], **extra}
 
         return cls(
             name=data["name"],

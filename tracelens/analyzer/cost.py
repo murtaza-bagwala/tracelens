@@ -32,8 +32,7 @@ def detect_cost_concentration(
         Issue(
             category="cost_concentration",
             message=(
-                f"'{heaviest.name}' step accounted for {pct}% of total cost "
-                f"(${heaviest.cost:.4f})."
+                f"'{heaviest.name}' step accounted for {pct}% of total cost (${heaviest.cost:.4f})."
             ),
             step_name=heaviest.name,
             severity="info",

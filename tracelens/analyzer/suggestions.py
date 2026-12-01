@@ -6,8 +6,7 @@ from tracelens.models.review import Issue, Suggestion
 
 _TEMPLATES = {
     "low_retrieval_documents": lambda issue: (
-        f"Experiment with hybrid retrieval or increase retrieval depth "
-        f"for '{issue.step_name}'."
+        f"Experiment with hybrid retrieval or increase retrieval depth for '{issue.step_name}'."
     ),
     "latency_bottleneck": lambda issue: (
         f"Cache or parallelize the '{issue.step_name}' step to reduce latency."

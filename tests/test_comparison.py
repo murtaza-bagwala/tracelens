@@ -9,17 +9,13 @@ def _traces(sample_trace_dict, sample_trace_reflective_dict):
     ]
 
 
-def test_compare_traces_preserves_order_and_labels(
-    sample_trace_dict, sample_trace_reflective_dict
-):
+def test_compare_traces_preserves_order_and_labels(sample_trace_dict, sample_trace_reflective_dict):
     comparison = compare_traces(_traces(sample_trace_dict, sample_trace_reflective_dict))
 
     assert [entry.label for entry in comparison.entries] == ["baseline", "reflective"]
 
 
-def test_compare_traces_picks_best_per_metric(
-    sample_trace_dict, sample_trace_reflective_dict
-):
+def test_compare_traces_picks_best_per_metric(sample_trace_dict, sample_trace_reflective_dict):
     comparison = compare_traces(_traces(sample_trace_dict, sample_trace_reflective_dict))
 
     # baseline fails and hits more detectors; reflective succeeds and is clean,

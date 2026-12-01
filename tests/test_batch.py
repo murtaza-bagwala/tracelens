@@ -11,9 +11,7 @@ def _traces(sample_trace_dict, sample_trace_reflective_dict):
     ]
 
 
-def test_analyze_batch_preserves_order_and_labels(
-    sample_trace_dict, sample_trace_reflective_dict
-):
+def test_analyze_batch_preserves_order_and_labels(sample_trace_dict, sample_trace_reflective_dict):
     summary = analyze_batch(_traces(sample_trace_dict, sample_trace_reflective_dict))
 
     assert [entry.label for entry in summary.entries] == ["baseline", "reflective"]

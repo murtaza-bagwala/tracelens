@@ -54,7 +54,10 @@ def test_evaluator_passes_when_answer_covers_reference():
     evaluator = KeywordOverlapEvaluator(MockModelClient(), pass_threshold=0.6)
 
     result = evaluator.run(
-        _ctx(reference="The plan has a $250 deductible.", draft_answer="Your plan has a 250 deductible.")
+        _ctx(
+            reference="The plan has a $250 deductible.",
+            draft_answer="Your plan has a 250 deductible.",
+        )
     )
 
     assert result.decision == "pass"
@@ -72,22 +75,36 @@ def test_evaluator_fails_and_reports_missing_keywords():
     )
 
     assert result.decision == "fail"
+    # Keywords are still tracked internally for diagnostics, but NOT leaked to reflection
     assert "deductible" in result.metadata["missing_keywords"]
+    # The reason should NOT reveal the actual missing keywords (prevents cheating)
     assert result.reason is not None
+    assert "deductible" not in result.reason
+    assert "key term(s) missing" in result.reason
 
 
-def test_reflection_critique_contains_missing_keywords():
+def test_reflection_provides_non_revealing_guidance():
+    """Reflection must NOT see reference keywords (that would leak the answer).
+    It only gets the score and provides generic improvement guidance."""
     reflection = MockReflection(MockModelClient())
 
-    result = reflection.run(_ctx(missing_keywords=("deductible", "claim")))
+    # Low score should give "missing key information" guidance
+    result = reflection.run(_ctx(eval_score=0.2, draft_answer="Some bad answer"))
+    assert "missing key information" in result.output
+    # Must NOT contain any reference-specific keywords
+    assert "deductible" not in result.output
+    assert "250" not in result.output
 
-    assert "deductible" in result.output
-    assert "claim" in result.output
+    # Medium score should give "partially addresses" guidance
+    result = reflection.run(_ctx(eval_score=0.4, draft_answer="Partial answer here"))
+    assert "partially addresses" in result.output
 
 
-def test_reflection_falls_back_when_nothing_missing():
+def test_reflection_falls_back_when_no_score():
     reflection = MockReflection(MockModelClient())
 
-    result = reflection.run(_ctx(missing_keywords=()))
+    # When no score is available, should give generic guidance
+    result = reflection.run(_ctx(eval_score=None))
 
     assert result.output
+    assert "clarity and completeness" in result.output

@@ -57,11 +57,15 @@ class KeywordOverlapEvaluator:
             score = (len(reference_tokens) - len(missing)) / len(reference_tokens)
 
         passed = score >= self.pass_threshold
-        reason = (
-            None
-            if passed
-            else f"answer covered {score:.0%} of expected reference terms; missing: {', '.join(missing)}"
-        )
+        # Non-revealing reason: tells the agent the coverage percentage and how many
+        # terms are missing, but NOT what those terms are. This prevents "cheating"
+        # by simply including the leaked reference terms.
+        if passed:
+            reason = None
+        else:
+            reason = (
+                f"answer covered {score:.0%} of expected terms ({len(missing)} key term(s) missing)"
+            )
 
         return NodeResult(
             output=f"score={score:.2f}",
@@ -71,5 +75,8 @@ class KeywordOverlapEvaluator:
             latency_ms=response.latency_ms,
             decision="pass" if passed else "fail",
             reason=reason,
+            # NOTE: missing_keywords is kept in metadata for internal diagnostics/testing,
+            # but the reflection node should NEVER access it. The loop runner only passes
+            # eval_score to the context, not the keywords.
             metadata={"score": score, "missing_keywords": missing},
         )

@@ -33,9 +33,7 @@ def analyze_batch(
         )
 
     successes = sum(1 for entry in entries if entry.review.statistics.success)
-    issue_counts = Counter(
-        issue.category for entry in entries for issue in entry.review.issues
-    )
+    issue_counts = Counter(issue.category for entry in entries for issue in entry.review.issues)
 
     return BatchSummary(
         entries=entries,

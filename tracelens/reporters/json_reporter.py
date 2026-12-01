@@ -47,8 +47,7 @@ def to_json(review: Review, indent: int = 2) -> str:
 def comparison_to_dict(comparison: Comparison) -> dict:
     return {
         "entries": [
-            {"label": entry.label, "review": to_dict(entry.review)}
-            for entry in comparison.entries
+            {"label": entry.label, "review": to_dict(entry.review)} for entry in comparison.entries
         ],
         "best": dict(comparison.best),
     }
@@ -71,8 +70,7 @@ def batch_to_dict(summary: BatchSummary) -> dict:
         "avg_cost": summary.avg_cost,
         "issue_counts": dict(summary.issue_counts),
         "entries": [
-            {"label": entry.label, "review": to_dict(entry.review)}
-            for entry in summary.entries
+            {"label": entry.label, "review": to_dict(entry.review)} for entry in summary.entries
         ],
     }
 
